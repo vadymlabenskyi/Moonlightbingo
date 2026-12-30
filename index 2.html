@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moonlight Bingo Club</title>
+<meta name="claude:search" content="An elegant single-player bingo game with play tickets, two or four cards, a rival bot, bonus squares, glossy balls, sound and fireworks, styled as a midnight lounge in navy and gold.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f3cf7a;--ivory:#fff8ea;--ink:#171433;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ivory);font:500 15px "DM Sans",system-ui,sans-serif;background:radial-gradient(ellipse at 50% -10%,#4b3a8f,#1c1847 45%,#0b0a24) fixed #0b0a24}
+main{max-width:440px;margin:auto;padding:8px;text-align:center}
+header{display:flex;align-items:center;gap:8px}h1{flex:1;text-align:left;margin:0;font:800 19px Fraunces,Georgia,serif;color:var(--gold)}
+button{font:700 15px "DM Sans",sans-serif;color:var(--ivory);background:#ffffff14;border:1px solid #f3cf7a66;border-radius:99px;padding:9px 14px;cursor:pointer;transition:transform .12s}
+button:active:enabled{transform:scale(.92)}button:disabled{opacity:.35}
+.gold,.sel{background:linear-gradient(180deg,#ffe6a6,#dca63f);color:var(--ink);border-color:#fff1c4}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0}
+#ball{--c:#6b63a8;width:94px;height:94px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#fff9,transparent 30%),radial-gradient(circle at 50% 55%,var(--c) 60%,#0007);box-shadow:0 0 28px var(--c),0 8px 14px #0008}
+#ball b{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:800 31px Fraunces,Georgia,serif}
+.drop{animation:drop .7s cubic-bezier(.3,1.5,.5,1)}@keyframes drop{from{transform:translateY(-70px) rotate(-360deg) scale(.4);opacity:0}}
+.side{width:110px;display:grid;gap:5px;font-weight:700}
+#bar{height:5px;border-radius:9px;background:#ffffff1f}#bar i{display:block;height:100%;border-radius:9px;background:var(--gold);transition:width .5s}
+#rail{display:flex;gap:5px;justify-content:center;height:28px;overflow:hidden}
+#rail span{width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;animation:drop .5s;flex:none}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px auto}
+#cards.four{max-width:max(270px,calc((100dvh - 275px)/1.2))}
+.card{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px;border-radius:14px;background:var(--ivory);border:2px solid var(--gold);box-shadow:0 8px 20px #0007;align-content:start}
+.card i{font:800 15px Fraunces,Georgia,serif;font-style:normal;color:var(--c)}
+.cell{aspect-ratio:1;padding:0;min-width:0;border:0;border-radius:7px;background:#efe6d2;color:var(--ink);font-size:clamp(12px,3.6vw,15px);position:relative;isolation:isolate}
+.cell:disabled{opacity:1}
+.cell.m{color:#fff}.cell.m::before{content:"";position:absolute;inset:1px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8d7bf0,#3d2a9c);z-index:-1;animation:stamp .45s}
+@keyframes stamp{from{transform:scale(2.4) rotate(-40deg);opacity:0}60%{transform:scale(.8)}}
+.cell.won::before{background:radial-gradient(circle at 35% 30%,#fff0b8,#e0a526)}.cell.won{color:var(--ink);box-shadow:0 0 0 2px #c4186c,0 0 9px 2px var(--gold);animation:wave .6s 3 alternate}@keyframes wave{to{transform:scale(1.18)}}
+.cell.near{animation:near .9s infinite alternate}@keyframes near{to{box-shadow:0 0 0 2px #e84a72,0 0 8px #e84a72}}
+.cell[data-g]:not(.m){background:var(--g);color:#fff}
+.cell[data-g]:not(.m)::after{content:attr(data-g);position:absolute;top:-5px;right:-4px;font-size:10px;line-height:1;padding:2px;border-radius:9px;background:#fff;color:var(--ink)}
+.pick .cell:not(.m){animation:wave .4s infinite alternate}
+.panel{position:fixed;left:50%;translate:-50% 0;width:min(320px,92vw);padding:14px;border-radius:22px;background:#1d1950f5;border:2px solid var(--gold);box-shadow:0 14px 40px #000a;z-index:5}
+#sum{bottom:calc(14px + env(safe-area-inset-bottom,0px))}#admin{top:25%;z-index:7}
+h2{font:800 24px Fraunces,Georgia,serif;margin:0;color:var(--gold)}
+input{width:100px;padding:9px;border-radius:12px;border:1px solid var(--gold);background:var(--ivory);font:inherit}
+.p{position:fixed;pointer-events:none;z-index:6;font-style:normal}
+.star{width:3px;height:3px;border-radius:50%;background:#fff;z-index:-1;animation:tw 2.5s infinite alternate}@keyframes tw{to{opacity:.1}}
+.word{left:0;right:0;top:45%;display:flex;justify-content:center;font:800 64px Fraunces,Georgia,serif;color:var(--gold);text-shadow:0 4px 0 #a3631a,0 0 24px #ffb93d}
+.word b{animation:drop .6s backwards}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style></head><body><main>
+<header><h1>Moonlight Bingo</h1><button id="snd" aria-label="Sound">🔊</button><button id="tix"></button></header>
+<div id="setup">
+<h2 style="margin-top:14px">Take your seat</h2>
+<div class="row" id="counts"></div><div class="row" id="bets"></div>
+<div class="row"><button class="gold" id="play"></button></div>
+<small id="pays"></small>
+</div>
+<div id="stage">
+<div class="row"><div class="side"><button class="gold" id="draw">Draw</button><button id="auto">Auto</button></div><div id="ball"><b>★</b></div><div class="side"><span id="left"></span><div id="bar"><i></i></div><span id="score"></span></div></div>
+<div id="rail"></div>
+</div>
+<div id="cards"></div>
+<div class="row" id="tools"><button id="wild"></button><button class="gold" id="again">New round</button></div>
+<div class="panel" id="sum" hidden><h2 id="head"></h2><p id="text"></p><button class="gold" id="next">New round</button> <button id="skip">Skip</button></div>
+<div class="panel" id="admin" hidden><h2>Admin</h2><div class="row"><input id="amt" type="number" min="1" value="100" aria-label="Tickets to add"><button class="gold" id="give">Add</button></div><button id="shut">Close</button></div>
+</main>
+<script>
+const $=i=>document.getElementById(i),COL=['#e84a72','#e9781a','#c99700','#149462','#2f7de1'];
+const PAY={2:[0,1,1.5,2,3,5],4:[0,.3,.6,1,1.5,2,2.5,3]},BONUS={x2:['×2','#b93c08'],wild:['🖍️','#b0127a'],extra:['➕','#0b7a3c'],lucky:['🎲','#0b50b8']};
+const L=[[0,6,12,18,24],[4,8,12,16,20],[0,4,20,24]];for(let i=0;i<5;i++)L.push([0,1,2,3,4].map(j=>i*5+j),[0,1,2,3,4].map(j=>j*5+i));
+let tix=100,N=2,bet=10,G,timer,sound=true,ac,taps=0,tapT;
+try{tix=+(localStorage.getItem('moonTix')??100)}catch(e){}
+const save=()=>{try{localStorage.setItem('moonTix',tix)}catch(e){}};
+const rnd=n=>Math.random()*n|0,shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const card=()=>{const c=range(5,k=>shuf(range(15,i=>k*15+i+1)));return range(25,i=>i==12?0:c[i%5][i/5|0])};
+const lines=()=>range(N,k=>L.map(l=>l.map(x=>x+k*25))).flat();
+const pay=k=>Math.round(bet*PAY[N][Math.min(k,PAY[N].length-1)]);
+function tone(f,t=0){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,s);g.gain.exponentialRampToValueAtTime(.001,s+.35);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.35)}catch(e){}}
+function fx(cls,css,html,frames,ms){const e=document.createElement('i');e.className='p '+cls;e.style.cssText=css;e.innerHTML=html;document.body.append(e);if(frames&&e.animate)e.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});setTimeout(()=>e.remove(),ms)}
+function burst(x,y){for(let i=0;i<22;i++){const a=i/22*6.283,r=50+rnd(70);fx('',`left:${x}px;top:${y}px;width:8px;height:8px;border-radius:50%;background:${['#f3cf7a','#e84a72','#5cc8ff','#62e394'][i%4]}`,'',[{},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+30}px) scale(0)`}],1100)}}
+const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function fly(t,from,to){const a=mid(from),b=mid(to);burst(...a);fx('',`left:${a[0]-20}px;top:${a[1]-20}px;font:800 34px Fraunces,serif;color:#f3cf7a;text-shadow:0 0 12px #000`,t,[{transform:'scale(.3)'},{transform:'scale(1.8) rotate(360deg)',offset:.45},{transform:`translate(${b[0]-a[0]}px,${b[1]-a[1]}px) scale(.6)`}],1300)}
+function deal(){stop();if(tix<10){tix=50;save()}while(bet>tix)bet=bet==50?20:10;
+const gifts=shuf(range(N*25,i=>i).filter(i=>i%25!=12)),types=['x2','wild','extra','lucky','wild','extra','lucky','wild'];
+G={on:false,num:range(N,card).flat(),m:new Set(range(N,k=>k*25+12)),gift:new Map(gifts.slice(0,N*2).map((g,i)=>[g,types[i]])),bag:shuf(range(75,i=>i+1)),out:[],limit:35,wild:0,mult:1,paid:0,done:new Set(),won:new Set(),botNum:range(N,card).flat(),botM:new Set(range(N,k=>k*25+12)),bot:0};
+$('rail').innerHTML='';$('ball').style.setProperty('--c','#6b63a8');$('ball').innerHTML='<b>★</b>';
+$('cards').className=N==4?'four':'';$('cards').innerHTML='';
+range(N,k=>{const d=document.createElement('div');d.className='card';d.innerHTML=[...'BINGO'].map((x,i)=>`<i style="--c:${COL[i]}">${x}</i>`).join('');
+range(25,i=>{const j=k*25+i,b=document.createElement('button'),t=G.gift.get(j);b.className='cell';b.id='s'+j;b.textContent=G.num[j]||'★';if(t)b.style.setProperty('--g',BONUS[t][1]);b.onclick=()=>tap(j);d.append(b)});$('cards').append(d)});
+update()}
+function update(){const near=new Set();lines().forEach(l=>{const miss=l.filter(x=>!G.m.has(x));if(miss.length==1)near.add(miss[0])});
+G.num.forEach((n,j)=>{const b=$('s'+j),c=b.classList,t=G.on&&G.gift.get(j);c.toggle('m',G.m.has(j));c.toggle('won',G.won.has(j));c.toggle('near',G.on&&near.has(j));if(t)b.dataset.g=BONUS[t][0];else delete b.dataset.g;b.setAttribute('aria-label',(n||'free')+(t?', bonus '+t:''))});
+$('setup').hidden=G.on;$('stage').hidden=$('tools').hidden=!G.on;
+$('tix').textContent='🎟️ '+tix;$('left').textContent=(G.mult>1?'×2 · ':'')+(G.limit-G.out.length)+' left';
+$('bar').firstChild.style.width=100*(G.limit-G.out.length)/G.limit+'%';
+$('score').textContent='You '+G.done.size+' · Bot '+G.bot;
+$('wild').textContent=G.pick?'👉 Pick a square':'🖍️ Wild dab '+G.wild;$('wild').disabled=!G.wild;$('cards').classList.toggle('pick',!!G.pick);
+const over=G.on&&G.out.length>=G.limit;$('draw').disabled=$('auto').disabled=over;$('again').hidden=!over;
+$('sum').hidden=!over||G.skip;const net=G.paid-bet;$('head').textContent=net>0?'A winning night':'Round over';
+$('text').textContent=`Bet ${bet} · Won ${G.paid} · ${net<0?'Down '+-net:'Up '+net} tickets. Bingos: you ${G.done.size}, bot ${G.bot}.`;
+$('counts').innerHTML='';$('bets').innerHTML='';
+const chip=(box,txt,sel,off,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=sel?'sel':'';b.disabled=off;b.onclick=fn;$(box).append(b)};
+[2,4].forEach(v=>chip('counts',v+' cards',v==N,false,()=>{N=v;deal()}));
+[10,20,50].forEach(v=>chip('bets','🎟️ '+v,v==bet,v>tix,()=>{bet=v;update()}));
+$('play').textContent='Bet '+bet+' and play';
+$('pays').textContent='Bingos → tickets: '+PAY[N].slice(1).map((_,i)=>(i+1)+(i+2==PAY[N].length?'+':'')+' → '+pay(i+1)).join(' · ')}
+function settle(){const total=pay(G.done.size)*G.mult,gain=total-G.paid;G.paid=total;tix+=gain;save();return gain}
+function draw(){if(G.out.length>=G.limit)return;const n=G.bag.pop(),c=COL[(n-1)/15|0],b=$('ball');G.out.push(n);
+b.style.setProperty('--c',c);b.innerHTML='<b>'+n+'</b>';b.classList.remove('drop');b.offsetWidth;b.classList.add('drop');tone(330+n*5);
+const s=document.createElement('span');s.style.setProperty('--c',c);s.textContent=n;$('rail').prepend(s);while($('rail').children.length>9)$('rail').lastChild.remove();
+G.botNum.forEach((v,j)=>{if(v==n)G.botM.add(j)});G.bot=lines().filter(l=>l.every(x=>G.botM.has(x))).length;
+if(G.out.length>=G.limit){stop();G.skip=false}update()}
+function tap(j){if(!G.on||G.m.has(j))return;
+if(!G.out.includes(G.num[j])){if(!G.pick){const e=$('s'+j);if(e.animate)e.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],250);return}G.wild--;G.pick=false}
+dab(j);update()}
+function dab(j){G.m.add(j);tone(660);const from=$('s'+j);
+lines().forEach((l,k)=>{if(!G.done.has(k)&&l.every(x=>G.m.has(x))){G.done.add(k);l.forEach(x=>G.won.add(x));bingo(settle(),from)}});
+const t=G.gift.get(j);if(!t)return;
+if(t=='wild'){G.wild++;fly('🖍️',from,$('wild'))}
+else if(t=='extra'){G.limit++;fly('➕',from,$('left'))}
+else if(t=='x2'){G.mult=2;settle();fly('×2',from,$('tix'))}
+else{const open=range(N*25,i=>i).filter(i=>!G.m.has(i));if(open.length){const x=open[rnd(open.length)];fly('🎲',from,$('s'+x));dab(x)}}}
+function bingo(gain,from){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11));
+fx('word','',[...'BINGO!'].map((x,i)=>`<b style="animation-delay:${i*90}ms">${x}</b>`).join(''),[{opacity:1},{opacity:1,offset:.75},{opacity:0,transform:'scale(1.3)'}],2200);
+range(5,i=>setTimeout(()=>burst(40+rnd(innerWidth-80),80+rnd(innerHeight*.6)),i*260));if(gain)fly('+'+gain,from,$('tix'))}
+function stop(){clearInterval(timer);timer=0;$('auto').textContent='Auto';$('auto').className=''}
+$('play').onclick=()=>{tix-=bet;save();G.on=true;tone(523);update()};
+$('draw').onclick=draw;
+$('auto').onclick=()=>{if(timer)return stop();$('auto').textContent='■ Stop';$('auto').className='sel';timer=setInterval(draw,N==4?7500:5000);draw()};
+$('wild').onclick=()=>{G.pick=!G.pick;update()};
+$('again').onclick=$('next').onclick=deal;$('skip').onclick=()=>{G.skip=true;update()};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇'};
+$('tix').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;$('admin').hidden=false}};
+$('give').onclick=()=>{const v=Math.floor(+$('amt').value);if(v>0){tix+=v;save();update()}};$('shut').onclick=()=>$('admin').hidden=true;
+deal();
+for(let i=0;i<40;i++){const s=document.createElement('i');s.className='p star';s.style.cssText=`left:${rnd(100)}%;top:${rnd(100)}%;animation-delay:-${rnd(30)/10}s`;document.body.append(s)}
+</script></body></html>
